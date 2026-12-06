@@ -22,11 +22,15 @@ steps:
       # puts things), and the old two-command form pinned the install under
       # one directory and then ran a path under another -- "No such file or
       # directory" on the very first step of the build.
+      # `$$`, not `$`: Buildkite interpolates `$NAME` in the pipeline YAML
+      # itself before the shell ever sees it, and its idea of `$HOME` is the
+      # agent's (a machine migrated between hosts can carry the old one). The
+      # escaped forms are handed to bash literally, which is where they belong.
       - |
-        install_dir="${GITLEAKS_INSTALL_DIR:-}"
-        [ -n "$install_dir" ] || install_dir="$HOME/.local/bin"
-        GITLEAKS_INSTALL_DIR="$install_dir" bash scripts/install-gitleaks.sh
-        "$install_dir/gitleaks" git --redact --verbose .
+        install_dir="$$GITLEAKS_INSTALL_DIR"
+        [ -n "$$install_dir" ] || install_dir="$$HOME/.local/bin"
+        GITLEAKS_INSTALL_DIR="$$install_dir" bash scripts/install-gitleaks.sh
+        "$$install_dir/gitleaks" git --redact --verbose .
 
   - label: ":hammer: Build and test (python)"
     key: build
