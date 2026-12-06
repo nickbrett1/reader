@@ -11,7 +11,7 @@ steps:
   - label: ":detective: Secret scan (gitleaks, full history)"
     key: secret_scan
     agents:
-      queue: ryzen-linux
+      queue: linux-ci
     commands:
       # Native rather than a docker plugin: the scan needs the checkout's own
       # .git history, which a container mount makes awkward, and the result must
@@ -22,7 +22,7 @@ steps:
   - label: ":hammer: Build and test (python)"
     key: build
     agents:
-      queue: ryzen-linux
+      queue: linux-ci
     plugins:
       - docker#v5.13.0:
           image: "python:3.13-slim"
@@ -44,7 +44,7 @@ steps:
       - build
     if: build.branch == "main"
     agents:
-      queue: ryzen-linux
+      queue: linux-ci
     env:
       IMAGE: ghcr.io/nickbrett1/reader
       CACHE_REF: ghcr.io/nickbrett1/reader:buildcache
