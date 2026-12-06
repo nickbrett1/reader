@@ -16,8 +16,17 @@ steps:
       # Native rather than a docker plugin: the scan needs the checkout's own
       # .git history, which a container mount makes awkward, and the result must
       # not depend on which image tag happens to be pullable.
-      - bash scripts/install-gitleaks.sh
-      - '"$HOME/.local/bin/gitleaks" git --redact --verbose .'
+      # One command, so install and scan cannot disagree about where the
+      # binary landed. `$HOME` is not reliable across the fleet (a job
+      # environment can carry a HOME that does not match where the installer
+      # puts things), and the old two-command form pinned the install under
+      # one directory and then ran a path under another -- "No such file or
+      # directory" on the very first step of the build.
+      - |
+        install_dir="${GITLEAKS_INSTALL_DIR:-}"
+        [ -n "$install_dir" ] || install_dir="$HOME/.local/bin"
+        GITLEAKS_INSTALL_DIR="$install_dir" bash scripts/install-gitleaks.sh
+        "$install_dir/gitleaks" git --redact --verbose .
 
   - label: ":hammer: Build and test (python)"
     key: build
